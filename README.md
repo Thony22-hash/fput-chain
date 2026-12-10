@@ -6,7 +6,7 @@ A computational physics project investigating nonlinear lattice dynamics through
 
 The animation illustrates the evolution of particle displacements in the nonlinear chain, starting from an initial sinusoidal displacement profile.
 
-![FPUT Chain Animation](assets/fput_animation.gif)
+![FPUT Chain Animation](assets/Fput_animation.gif)
 
 ## 1. Theoretical Background
 
@@ -111,19 +111,19 @@ The relative energy error is calculated as
 
 The following figure illustrates the numerical energy error throughout the simulation.
 
-![Energy Conservation](assets/fput_energy_conservation.png)
+![Energy Conservation](assets/Fput_energy_conservation.png)
 
 ### 3.2 Particle Displacements
 
 The trajectories of selected particles illustrate the time-dependent motion of the nonlinear oscillator chain.
 
-![Particle Displacements](assets/fput_displacements.png)
+![Particle Displacements](assets/Fput_displacements.png)
 
 ### 3.3 Normal-Mode Energy Evolution
 
 The evolution of energy in the first three normal modes illustrates the redistribution of energy from the initially excited mode and the recurrence phenomenon associated with the FPUT problem.
 
-![Energy Recurrence](assets/fput_recurrence.png)
+![Energy Recurrence](assets/Fput_recurrence.png)
 
 ## 4. Project Structure
 
@@ -131,10 +131,10 @@ The evolution of energy in the first three normal modes illustrates the redistri
 fput-chain/
 │
 ├── assets/
-│   ├── fput_animation.gif
-│   ├── fput_energy_conservation.png
-│   ├── fput_displacements.png
-│   └── fput_recurrence.png
+│   ├── Fput_animation.gif
+│   ├── Fput_energy_conservation.png
+│   ├── Fput_displacements.png
+│   └── Fput_recurrence.png
 │
 ├── src/
 │   ├── __init__.py
