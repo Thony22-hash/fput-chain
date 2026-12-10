@@ -44,19 +44,41 @@ def plot_energy_recurrence(t_eval, mode_energies, num_modes=3, save_path='assets
     plt.savefig(save_path, dpi=300)
     plt.show()
     
-def plot_energy_conservation(t_eval, total_energies, save_path='assets/fput_energy_conservation.png'):
+def plot_energy_conservation(t_eval, total_energies,save_path='assets/fput_energy_conservation.png'):
     """
-    Plots total mechanical energy over time to verify numerical stability
+    Plots the relative energy error over time.
     """
-    plt.figure(figsize=(10, 4))
-    plt.plot(t_eval, total_energies, color='purple', linewidth=1.2)
-    plt.title("Total Mechanical Energy Conservation (Velocity Verlet)")
+    initial_energy = total_energies[0]
+
+    relative_error = (
+        np.abs(total_energies - initial_energy)
+        / abs(initial_energy)
+    )
+
+    # Avoid zero values on the logarithmic scale
+    relative_error = np.maximum(
+        relative_error, np.finfo(float).tiny
+    )
+
+    plt.figure(figsize=(10, 5))
+
+    plt.semilogy(
+        t_eval,
+        relative_error,
+        linewidth=1.2,
+        label='Relative energy error'
+    )
+
+    plt.title("Energy Conservation: Velocity Verlet")
     plt.xlabel("Time ($t$)")
-    plt.ylabel("Total Energy ($E$)")
-    plt.grid(True, alpha=0.3)
+    plt.ylabel("Relative Energy Error")
+    plt.grid(True, which='both', alpha=0.3)
+    plt.legend()
     plt.tight_layout()
+
     plt.savefig(save_path, dpi=300)
     plt.show()
+    plt.close()
     
 def create_fput_animation(t_eval, pos_history, save_path='assets/fput_animation.gif', fps=30):
     """
