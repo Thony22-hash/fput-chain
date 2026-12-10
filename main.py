@@ -35,7 +35,9 @@ def main():
     
     #Compute normal mode energies
     print("Computing normal mode energies...")
-    mode_energies = compute_mode_energies(pos_history, n_particles)
+    mode_energies = compute_mode_energies(
+    pos_history, vel_history, k=1.0
+    )
     
     #Visualize energy recurrence
     print("Generating energy recurrence plot...")

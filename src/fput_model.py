@@ -55,9 +55,8 @@ def run_fput_simulation(n_particles, t_max, dt, k=1.0, beta=1.0, mass=1.0):
     - pos_history: 2D array of positions over time (shape: n_steps x n_particles)
     """
     #Setup time array 
-    t_eval = np.arange(0, t_max, dt)
-    n_steps = len(t_eval)
-    
+    n_steps = int(round(t_max / dt)) + 1
+    t_eval = np.arange(n_steps) * dt
     #Initialize arrays for positions and velocities
     #Let's excite a specific initial condition: Pure Mode 1 (sine wave profile)
     pos = np.zeros(n_particles)
@@ -87,65 +86,82 @@ def run_fput_simulation(n_particles, t_max, dt, k=1.0, beta=1.0, mass=1.0):
         # 3. Update velocities: v(t + dt) = v(t) + 0.5*(a(t) + a(t + dt))*dt
         vel += 0.5*accel_new*dt
             
-        #Save state for this step
+        # Save state for this step
         pos_history[step, :] = pos
         vel_history[step, :] = vel
+
+        # Update acceleration for the next time step
+        accel = accel_new
             
     return t_eval, pos_history, vel_history
 
-def compute_mode_energies(pos_history, n_particles):
+def compute_mode_energies(pos_history, vel_history, k=1.0, mass=1.0):
     """
-    Transforms real-space particle positions into normal mode coordinates to track how energy sloshes b/w different frequencies
+    Calculates the harmonic energy associated with each
+    normal mode of the FPUT chain.
     """
-    n_steps = pos_history.shape[0]
-    mode_energies = np.zeros((n_steps, n_particles))
-    
-    
-    for step in range(n_steps):
-        pos = pos_history[step, :]
-        for k in range(1, n_particles + 1):
-            #Discrete sine transform projection for mode k
-            mode_amplitude = 0.0
-            for i in range(1, n_particles + 1):
-                mode_amplitude += pos[i-1]*np.sin(np.pi*k*i/(n_particles + 1))
-                
-            #Storing the squared amplitude as a proxy for for mode energy
-            mode_energies[step, k-1] = mode_amplitude**2
-            
+    n_steps, n_particles = pos_history.shape
+
+    # Normalized eigenvectors for fixed boundary conditions
+    i = np.arange(1, n_particles + 1)
+    modes = np.arange(1, n_particles + 1)
+
+    eigenvectors = np.sqrt(2 / (n_particles + 1)) * np.sin(
+        np.pi * np.outer(i, modes) / (n_particles + 1)
+    )
+
+    # Normal-mode frequencies
+    omega_squared = (
+        4 * k / mass *
+        np.sin(np.pi * modes / (2 * (n_particles + 1)))**2
+    )
+
+    # Transform positions and velocities into normal coordinates
+    q = pos_history @ eigenvectors
+    q_dot = vel_history @ eigenvectors
+
+    # Calculate harmonic energy of each mode
+    mode_energies = (
+        0.5 * mass * q_dot**2
+        + 0.5 * mass * omega_squared * q**2
+    )
+
     return mode_energies
+
+
+    
 
 def compute_total_energy(pos_history, vel_history, k=1.0, beta=1.0, mass=1.0):
     """
-    Computes total mechanical energy (kinetic + potential) at each step to check stability
+    Computes total mechanical energy (kinetic + potential)
+    at every time step.
     """
-    n_steps = pos_history.shape[0]
-    n_particles = pos_history.shape[1]
+    n_steps, n_particles = pos_history.shape
     total_energies = np.zeros(n_steps)
-    
-    for step in range(n_steps):
-        pos = pos_history[step, :]
-        vel = vel_history[step, :]
-        
-        kinetic = 0.5*mass*np.sum(vel**2)
-        
-        X = np.zeros(n_particles + 2)
-        X[1:n_particles + 1] = pos
-        
-        potential = 0.0
-        for i in range(1, n_particles + 2):
-            delta = X[i] - X[i-1]
-            potential += 0.5*k*(delta**2) + 0.25*beta*(delta**4)
-            
-            total_energies[step] = kinetic + potential
-            
-            return total_energies
 
-    
-    
-    
-    
-    
-    
+    for step in range(n_steps):
+        pos = pos_history[step]
+        vel = vel_history[step]
+
+        # Kinetic energy
+        kinetic = 0.5 * mass * np.sum(vel**2)
+
+        # Fixed boundary conditions
+        X = np.zeros(n_particles + 2)
+        X[1:-1] = pos
+
+        # Potential energy from all springs
+        delta = np.diff(X)
+
+        potential = np.sum(
+            0.5 * k * delta**2 +
+            0.25 * beta * delta**4
+        )
+
+        total_energies[step] = kinetic + potential
+
+    return total_energies
+
     
     
     
